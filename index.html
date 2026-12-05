@@ -65,6 +65,17 @@
         .animate-shake {
             animation: shake 0.4s ease-in-out;
         }
+        @keyframes searchPulse {
+            0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.7); background-color: rgba(204, 251, 241, 0.65); }
+            70% { box-shadow: 0 0 0 14px rgba(20, 184, 166, 0); background-color: rgba(204, 251, 241, 0.25); }
+            100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
+        }
+        .search-target-highlight {
+            animation: searchPulse 2s ease-out;
+            border-radius: 0.75rem;
+            outline: 2px solid #14b8a6;
+            outline-offset: 4px;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-tealmed-500 selection:text-white relative">
@@ -74,9 +85,8 @@
 
     <!-- Sticky Navigation Header -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <!-- Logo -->
-            <a href="#" class="flex items-center space-x-3 group">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2">
+            <a href="#" class="flex items-center space-x-3 group shrink-0">
                 <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-medical-800 via-medical-600 to-tealmed-500 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition">
                     <i class="fa-solid fa-dna text-2xl animate-pulse"></i>
                 </div>
@@ -87,37 +97,50 @@
             </a>
             
             <!-- Desktop Nav Links -->
-            <nav class="hidden xl:flex items-center space-x-3 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+            <nav class="hidden xl:flex items-center space-x-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
                 <a href="#mo-dau" class="hover:text-tealmed-600 transition py-1">Lời Mở Đầu</a>
-                <a href="#tong-quan" class="hover:text-tealmed-600 transition py-1">Bản Chất Phân Tử</a>
-                <a href="#uu-diem-chinh" class="hover:text-tealmed-600 transition py-1 text-tealmed-700">Ưu Điểm Chính</a>
+                <a href="#tong-quan" class="hover:text-tealmed-600 transition py-1">Nguyên Lý</a>
+                <a href="#uu-diem-chinh" class="hover:text-tealmed-600 transition py-1 text-tealmed-700">Ưu Điểm</a>
                 <a href="#lich-su" class="hover:text-tealmed-600 transition py-1">Lịch Sử</a>
-                <a href="#quy-trinh" class="hover:text-tealmed-600 transition py-1">Quy Trình 6 Bước</a>
+                <a href="#quy-trinh" class="hover:text-tealmed-600 transition py-1">Quy Trình</a>
                 <a href="#phan-loai" class="hover:text-tealmed-600 transition py-1">Phân Loại</a>
                 <a href="#so-sanh" class="hover:text-tealmed-600 transition py-1">So Sánh</a>
-                <a href="#co-che" class="hover:text-tealmed-600 transition py-1">Cơ Chế Miễn Dịch</a>
+                <a href="#co-che" class="hover:text-tealmed-600 transition py-1">Miễn Dịch</a>
                 <a href="#ung-dung" class="hover:text-tealmed-600 transition py-1">Ứng Dụng</a>
-                <a href="#thach-thuc" class="hover:text-tealmed-600 transition py-1">Thách Thức & AI</a>
-                <a href="#trac-nghiem" class="hover:text-tealmed-600 transition py-1 text-tealmed-600 font-black">Trắc Nghiệm (15 Câu)</a>
+                <a href="#thach-thuc" class="hover:text-tealmed-600 transition py-1">Thách Thức</a>
+                <a href="#trac-nghiem" class="hover:text-tealmed-600 transition py-1 text-tealmed-600 font-black">Trắc Nghiệm</a>
             </nav>
 
-            <!-- CTA Button -->
-            <div class="hidden sm:flex items-center space-x-3">
-                <a href="#trac-nghiem" class="px-4 py-2.5 text-xs font-bold tracking-wider text-white uppercase bg-tealmed-600 hover:bg-tealmed-700 rounded-lg shadow-md hover:shadow-tealmed-500/20 transition flex items-center gap-2">
-                    <i class="fa-solid fa-graduation-cap"></i> Trắc nghiệm 15 câu
-                </a>
-            </div>
+            <!-- Smart Search Trigger & CTA -->
+            <div class="flex items-center space-x-2 shrink-0">
+                <!-- Smart Search Button (Desktop) -->
+                <button onclick="openSmartSearch()" class="hidden md:flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-100 hover:bg-teal-50/80 text-slate-500 hover:text-tealmed-700 rounded-xl border border-slate-200 hover:border-tealmed-400 transition-all duration-200 shadow-inner group cursor-pointer" title="Tìm kiếm nhanh (Ctrl + K)">
+                    <span class="flex items-center gap-2 text-xs font-medium">
+                        <i class="fa-solid fa-magnifying-glass text-tealmed-600 group-hover:scale-110 transition-transform"></i>
+                        <span>Tra cứu nhanh...</span>
+                    </span>
+                    <kbd class="text-[10px] font-mono font-bold bg-white text-slate-400 group-hover:text-tealmed-600 px-1.5 py-0.5 rounded border border-slate-200 shadow-2xs">Ctrl K</kbd>
+                </button>
 
-            <!-- Mobile Menu Button -->
-            <button onclick="toggleMobileMenu()" class="xl:hidden p-2 text-slate-600 hover:text-medical-900 focus:outline-none">
-                <i id="menu-icon" class="fa-solid fa-bars text-2xl"></i>
-            </button>
+                <!-- Smart Search Icon Button (Mobile) -->
+                <button onclick="openSmartSearch()" class="md:hidden p-2.5 rounded-xl bg-slate-100 text-tealmed-700 hover:bg-teal-50 border border-slate-200 transition" aria-label="Tìm kiếm">
+                    <i class="fa-solid fa-magnifying-glass text-base"></i>
+                </button>
+
+                <a href="#trac-nghiem" class="hidden sm:flex px-4 py-2.5 text-xs font-bold tracking-wider text-white uppercase bg-tealmed-600 hover:bg-tealmed-700 rounded-lg shadow-md hover:shadow-tealmed-500/20 transition items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap"></i> <span>Trắc nghiệm 15 câu</span>
+                </a>
+
+                <button onclick="toggleMobileMenu()" class="xl:hidden p-2 text-slate-600 hover:text-medical-900 focus:outline-none">
+                    <i id="menu-icon" class="fa-solid fa-bars text-2xl"></i>
+                </button>
+            </div>
         </div>
 
         <!-- Mobile Nav Menu -->
         <div id="mobile-menu" class="hidden xl:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-6 space-y-2 text-xs font-semibold">
             <a href="#mo-dau" onclick="toggleMobileMenu()" class="block text-slate-700 hover:text-tealmed-600 py-1">1. Lời Mở Đầu & Trích Dẫn</a>
-            <a href="#tong-quan" onclick="toggleMobileMenu()" class="block text-slate-700 hover:text-tealmed-600 py-1">2. Tổng Quan & Bản Chất Phân Tử</a>
+            <a href="#tong-quan" onclick="toggleMobileMenu()" class="block text-slate-700 hover:text-tealmed-600 py-1">2. Nguyên Lý & Hệ Thống Biểu Hiện</a>
             <a href="#uu-diem-chinh" onclick="toggleMobileMenu()" class="block text-tealmed-700 hover:text-tealmed-600 py-1">3. Ưu Điểm Chính Cốt Lõi</a>
             <a href="#lich-su" onclick="toggleMobileMenu()" class="block text-slate-700 hover:text-tealmed-600 py-1">4. Lịch Sử Phát Triển (1970 - 2026)</a>
             <a href="#quy-trinh" onclick="toggleMobileMenu()" class="block text-slate-700 hover:text-tealmed-600 py-1">5. Quy Trình Sản Xuất 6 Bước Y Khoa</a>
@@ -130,12 +153,66 @@
         </div>
     </header>
 
+    <!-- SMART SEARCH MODAL (Command Palette Style) -->
+    <div id="smart-search-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+        <!-- Backdrop -->
+        <div onclick="closeSmartSearch()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"></div>
+
+        <!-- Modal Dialog -->
+        <div class="fixed inset-x-0 top-12 sm:top-20 mx-auto max-w-2xl px-4 z-10">
+            <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden transform transition-all">
+                <!-- Search Input Header -->
+                <div class="relative flex items-center px-4 sm:px-5 border-b border-slate-200 bg-gradient-to-r from-slate-50 to-teal-50/30">
+                    <i class="fa-solid fa-magnifying-glass text-tealmed-600 text-lg"></i>
+                    <input 
+                        type="text" 
+                        id="smart-search-input" 
+                        oninput="handleSmartSearch(this.value)"
+                        placeholder="Nhập từ khóa y sinh (VD: Novavax, VLP, Matrix-M, nấm men, MHC...)" 
+                        class="w-full py-4 px-3.5 text-sm sm:text-base text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none font-medium"
+                        autocomplete="off"
+                    >
+                    <button id="clear-search-btn" onclick="clearSmartSearch()" class="hidden p-1.5 text-slate-400 hover:text-slate-600 mr-1 transition">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                    <button onclick="closeSmartSearch()" class="text-[11px] font-bold text-slate-400 hover:text-slate-700 bg-slate-200/70 hover:bg-slate-200 px-2 py-1 rounded-md transition">
+                        ESC
+                    </button>
+                </div>
+
+                <!-- Quick Filter Chips -->
+                <div class="px-4 sm:px-5 py-2.5 bg-slate-50/80 border-b border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0"><i class="fa-solid fa-bolt text-amber-500 mr-1"></i>Gợi ý:</span>
+                    <button onclick="setSearchKeyword('Novavax')" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-tealmed-500 hover:text-tealmed-700 transition shrink-0">Novavax</button>
+                    <button onclick="setSearchKeyword('VLP')" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-tealmed-500 hover:text-tealmed-700 transition shrink-0">Hạt virus giả VLP</button>
+                    <button onclick="setSearchKeyword('Matrix-M')" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-tealmed-500 hover:text-tealmed-700 transition shrink-0">Tá dược Matrix-M</button>
+                    <button onclick="setSearchKeyword('E. coli')" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-tealmed-500 hover:text-tealmed-700 transition shrink-0">Vi khuẩn E. coli</button>
+                    <button onclick="setSearchKeyword('MHC')" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-tealmed-500 hover:text-tealmed-700 transition shrink-0">Cơ chế MHC</button>
+                    <button onclick="setSearchKeyword('Bước')" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 hover:border-tealmed-500 hover:text-tealmed-700 transition shrink-0">Quy trình 6 bước</button>
+                </div>
+
+                <!-- Search Results List -->
+                <div id="smart-search-results" class="max-h-[60vh] overflow-y-auto divide-y divide-slate-100 p-2">
+                    <!-- Dynamic results injected here -->
+                </div>
+
+                <!-- Footer Hints -->
+                <div class="px-4 py-2.5 bg-slate-900 text-slate-400 text-[11px] flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span><kbd class="bg-slate-800 text-slate-200 px-1.5 py-0.5 rounded font-mono text-[10px]">↑↓</kbd> Di chuyển</span>
+                        <span><kbd class="bg-slate-800 text-slate-200 px-1.5 py-0.5 rounded font-mono text-[10px]">Enter</kbd> Đi tới mục</span>
+                    </div>
+                    <span id="search-stats" class="text-tealmed-400 font-semibold">Sẵn sàng tra cứu toàn văn</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Hero Banner Section -->
     <section class="hero-gradient text-white py-20 lg:py-28 relative overflow-hidden">
         <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px]"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                <!-- Text Left -->
                 <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
                     <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-white/10 text-tealmed-400 font-semibold text-xs tracking-wider uppercase backdrop-blur-md border border-white/20">
                         <i class="fa-solid fa-atom text-tealmed-400"></i>
@@ -149,17 +226,19 @@
                         Nghiên cứu toàn diện và chuẩn mực y khoa về kỹ thuật di truyền DNA tái tổ hợp, hệ thống tế bào biểu hiện sinh học, quy trình tinh chế downstream và các đáp ứng miễn dịch phân tử trong y học phòng ngừa hiện đại.
                     </p>
                     
-                    <div class="pt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-                        <a href="#mo-dau" class="w-full sm:w-auto px-8 py-4 bg-tealmed-500 hover:bg-tealmed-600 text-white font-bold rounded-xl shadow-lg hover:shadow-tealmed-500/30 transition text-center text-xs uppercase tracking-wider flex items-center justify-center gap-2">
-                            <span>Khám phá báo cáo y khoa</span> <i class="fa-solid fa-arrow-down text-xs"></i>
+                    <div class="pt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+                        <a href="#mo-dau" class="w-full sm:w-auto px-6 py-4 bg-tealmed-500 hover:bg-tealmed-600 text-white font-bold rounded-xl shadow-lg transition text-center text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                            <span>Khám phá báo cáo</span> <i class="fa-solid fa-arrow-down text-xs"></i>
                         </a>
-                        <a href="#trac-nghiem" class="w-full sm:w-auto px-8 py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl backdrop-blur-sm border border-white/20 transition text-center text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                        <button onclick="openSmartSearch()" class="w-full sm:w-auto px-6 py-4 bg-white text-medical-900 hover:bg-teal-50 font-bold rounded-xl shadow-lg transition text-center text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-magnifying-glass text-tealmed-600"></i> <span>Tìm kiếm thông minh</span>
+                        </button>
+                        <a href="#trac-nghiem" class="w-full sm:w-auto px-6 py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl backdrop-blur-sm border border-white/20 transition text-center text-xs uppercase tracking-wider flex items-center justify-center gap-2">
                             <i class="fa-solid fa-vial"></i> <span>Trắc nghiệm 15 câu</span>
                         </a>
                     </div>
                 </div>
 
-                <!-- Hero Image & Key Metrics -->
                 <div class="lg:col-span-5 flex justify-center">
                     <div class="relative w-full max-w-md">
                         <div class="absolute -inset-2 rounded-3xl bg-gradient-to-r from-tealmed-400 to-cyan-400 opacity-30 blur-2xl"></div>
@@ -317,11 +396,11 @@
         </div>
     </section>
 
-    <!-- BỔ SUNG CHƯƠNG NỔI BẬT: Chương 3 - Ưu Điểm Chính -->
+    <!-- Chương 3: Ưu Điểm Chính -->
     <section id="uu-diem-chinh" class="py-20 bg-white border-b border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-16">
-                <span class="text-xs font-black text-tealmed-600 uppercase tracking-widest block mb-1">Chương III (Bổ Sung)</span>
+                <span class="text-xs font-black text-tealmed-600 uppercase tracking-widest block mb-1">Chương III</span>
                 <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Ưu Điểm Chính Của Vaccine Tái Tổ Hợp</h2>
                 <div class="w-16 h-1 bg-tealmed-500 mx-auto mt-3 rounded-full"></div>
             </div>
@@ -373,7 +452,6 @@
             </div>
 
             <div class="relative border-l-2 border-tealmed-500 ml-4 md:ml-32 space-y-12">
-                <!-- Timeline 1 -->
                 <div class="relative pl-8 md:pl-12">
                     <div class="absolute -left-3 top-0 w-6 h-6 rounded-full bg-tealmed-500 text-white flex items-center justify-center text-xs font-bold">1</div>
                     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
@@ -385,7 +463,6 @@
                     </div>
                 </div>
 
-                <!-- Timeline 2 -->
                 <div class="relative pl-8 md:pl-12">
                     <div class="absolute -left-3 top-0 w-6 h-6 rounded-full bg-medical-700 text-white flex items-center justify-center text-xs font-bold">2</div>
                     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
@@ -397,7 +474,6 @@
                     </div>
                 </div>
 
-                <!-- Timeline 3 -->
                 <div class="relative pl-8 md:pl-12">
                     <div class="absolute -left-3 top-0 w-6 h-6 rounded-full bg-tealmed-500 text-white flex items-center justify-center text-xs font-bold">3</div>
                     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
@@ -473,7 +549,6 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Platform 1 -->
                 <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 flex flex-col justify-between hover:shadow-md transition">
                     <div>
                         <div class="w-10 h-10 rounded-xl bg-medical-100 text-medical-700 flex items-center justify-center text-lg font-bold mb-3">
@@ -487,7 +562,6 @@
                     <span class="text-[10px] font-bold text-tealmed-600 bg-white p-2 rounded border border-slate-200">Ví dụ: Engerix-B, Novavax, Shingrix</span>
                 </div>
 
-                <!-- Platform 2 -->
                 <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 flex flex-col justify-between hover:shadow-md transition">
                     <div>
                         <div class="w-10 h-10 rounded-xl bg-tealmed-50 text-tealmed-600 flex items-center justify-center text-lg font-bold mb-3">
@@ -501,7 +575,6 @@
                     <span class="text-[10px] font-bold text-tealmed-600 bg-white p-2 rounded border border-slate-200">Ví dụ: Gardasil 9 (HPV), Cervarix</span>
                 </div>
 
-                <!-- Platform 3 -->
                 <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 flex flex-col justify-between hover:shadow-md transition">
                     <div>
                         <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg font-bold mb-3">
@@ -515,7 +588,6 @@
                     <span class="text-[10px] font-bold text-tealmed-600 bg-white p-2 rounded border border-slate-200">Ví dụ: AstraZeneca, J&J, Sputnik V</span>
                 </div>
 
-                <!-- Platform 4 -->
                 <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 flex flex-col justify-between hover:shadow-md transition">
                     <div>
                         <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg font-bold mb-3">
@@ -651,19 +723,17 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Case 1 -->
                 <div class="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col justify-between">
                     <img src="https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=800&q=80" alt="Engerix-B Hepatitis B Vaccine" class="w-full h-44 object-cover">
                     <div class="p-5 space-y-2 flex-1">
                         <span class="text-[10px] font-bold bg-tealmed-100 text-tealmed-800 px-2 py-0.5 rounded">Engerix-B / Recombivax HB</span>
                         <h3 class="font-bold text-slate-900 text-sm">Vaccine Viêm Gan B Tái Tổ Hợp</h3>
                         <p class="text-xs text-slate-600 leading-relaxed">
-                            Vaccine tái tổ hợp được sử dụng lâm sàng sớm nhất, thay thế vaccine huyết tương trước đây, giải quyết triệt để vấn đề an toàn nguồn nguyên liệu. Biểu hiện gen HBsAg trong tế bào nấm men <i>S. cerevisiae</i>.
+                            Vaccine tái tổ hợp được sử dụng lâm sàng sớm nhất, thay thế vaccine huyết tương trước đây, giải quyết triệt để vấn đề an toàn nguồn nguyên liệu.
                         </p>
                     </div>
                 </div>
 
-                <!-- Case 2 -->
                 <div class="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col justify-between">
                     <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80" alt="Gardasil 9 HPV Vaccine" class="w-full h-44 object-cover">
                     <div class="p-5 space-y-2 flex-1">
@@ -675,7 +745,6 @@
                     </div>
                 </div>
 
-                <!-- Case 3 -->
                 <div class="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col justify-between">
                     <img src="https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?auto=format&fit=crop&w=800&q=80" alt="Novavax Covid-19" class="w-full h-44 object-cover">
                     <div class="p-5 space-y-2 flex-1">
@@ -687,7 +756,6 @@
                     </div>
                 </div>
 
-                <!-- Case 4 -->
                 <div class="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col justify-between">
                     <img src="https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=800&q=80" alt="Shingrix and Emerging Vaccines" class="w-full h-44 object-cover">
                     <div class="p-5 space-y-2 flex-1">
@@ -702,61 +770,29 @@
         </div>
     </section>
 
-    <!-- BỔ SUNG CHƯƠNG NỔI BẬT: Chương 10 - Hạn Chế Và Thách Thức -->
-    <section id="han-che-thach-thuc" class="py-20 bg-slate-50">
+    <!-- Chương 10: Hạn Chế Và Thách Thức -->
+    <section id="thach-thuc" class="py-20 bg-slate-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-16">
-                <span class="text-xs font-black text-tealmed-600 uppercase tracking-widest block mb-1">Chương X (Bổ Sung)</span>
-                <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Hạn Chế & Thách Thức Kỹ Thuật</h2>
-                <div class="w-16 h-1 bg-tealmed-500 mx-auto mt-3 rounded-full"></div>
-            </div>
-
-            <div class="bg-amber-50/60 rounded-2xl p-8 border border-amber-200 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                <div class="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    <h3 class="text-lg font-bold text-amber-900 flex items-center gap-2">
-                        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
-                        <span>Các Thách Thức Cốt Lõi Cần Vượt Qua:</span>
-                    </h3>
-                    <ul class="space-y-3 list-disc list-inside">
-                        <li>
-                            <strong>Tính sinh miễn dịch tương đối yếu:</strong> Vaccine protein tái tổ hợp thường có tính sinh miễn dịch tương đối yếu, thường cần kết hợp với <strong>tá dược mạnh</strong> (như tá dược dựa trên saponin Matrix-M) hoặc thiết kế thành dạng hạt nano để tăng cường phản ứng miễn dịch.
-                        </li>
-                        <li>
-                            <strong>Chi phí & Chu kỳ sản xuất:</strong> Quá trình biểu hiện và tinh chế protein phức tạp, chi phí sản xuất và chu kỳ phát triển có thể cao hơn các nền tảng mới như mRNA trong một số trường hợp nhất định.
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="rounded-xl overflow-hidden shadow-md border border-amber-200">
-                    <img src="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=800&q=80" alt="Technical Challenges" class="w-full h-56 object-cover">
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Chương 10 gốc (nay là Chương XI): Thách Thức Kỹ Thuật & Xu Hướng AI -->
-    <section id="thach-thuc" class="py-20 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-3xl mx-auto mb-16">
-                <span class="text-xs font-black text-tealmed-600 uppercase tracking-widest block mb-1">Chương XI</span>
-                <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Thách Thức Kỹ Thuật & Xu Hướng Tương Lai AI</h2>
+                <span class="text-xs font-black text-tealmed-600 uppercase tracking-widest block mb-1">Chương X</span>
+                <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Hạn Chế, Thách Thức & Xu Hướng AI</h2>
                 <div class="w-16 h-1 bg-tealmed-500 mx-auto mt-3 rounded-full"></div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-xs sm:text-sm">
-                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
                     <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
                         <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
-                        <span>Thách Thức Kỹ Thuật Cần Vượt Qua</span>
+                        <span>Thách Thức Kỹ Thuật & Miễn Dịch</span>
                     </h3>
                     <ul class="space-y-2 text-slate-600 list-disc list-inside leading-relaxed">
-                        <li><strong>Biến đổi sau dịch mã (PTM):</strong> Vi khuẩn thiếu hệ thống Glycosyl hóa khiến protein cuộn gập sai cấu trúc.</li>
-                        <li><strong>Chi phí tối ưu dòng clone:</strong> Lựa chọn tế bào CHO năng suất cao tốn nhiều thời gian và chi phí R&D.</li>
-                        <li><strong>Tạo đáp ứng tế bào CD8+:</strong> Cần các hệ thống tá dược phức tạp (AS01B) để kích hoạt con đường MHC Class I.</li>
+                        <li><strong>Tính sinh miễn dịch tương đối yếu:</strong> Thường cần kết hợp với tá dược mạnh (như Matrix-M) hoặc thiết kế hạt nano.</li>
+                        <li><strong>Biến đổi sau dịch mã (PTM):</strong> Vi khuẩn thiếu hệ thống Glycosyl hóa khiến protein dễ cuộn gập sai cấu trúc.</li>
+                        <li><strong>Chi phí & Chu kỳ sản xuất:</strong> Quy trình biểu hiện và tinh chế protein phức tạp, chi phí R&D và sản xuất có thể cao trong một số trường hợp.</li>
                     </ul>
                 </div>
 
-                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
                     <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
                         <i class="fa-solid fa-robot text-tealmed-600"></i>
                         <span>Xu Hướng AI & Công Nghệ Mới</span>
@@ -775,7 +811,7 @@
     <section id="trac-nghiem" class="py-20 bg-slate-100">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-12">
-                <span class="text-xs font-black text-tealmed-600 uppercase tracking-widest block mb-1">Chương XII - Trắc Nghiệm Kiến Thức</span>
+                <span class="text-xs font-black text-tealmed-600 uppercase tracking-widest block mb-1">Chương XI - Trắc Nghiệm Kiến Thức</span>
                 <h2 class="text-3xl font-extrabold text-slate-900">Bài Trắc Nghiệm Tương Tác 15 Câu</h2>
                 <p class="text-slate-600 text-xs sm:text-sm mt-2">
                     <span class="font-bold text-tealmed-600">Câu 1-7:</span> Mức độ Dễ đến Vừa &nbsp;|&nbsp; 
@@ -808,7 +844,6 @@
 
     <!-- JavaScript Logic -->
     <script>
-        // Scroll Progress Indicator
         window.onscroll = function() {
             const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
             const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
@@ -816,13 +851,11 @@
             document.getElementById("scroll-progress").style.width = scrolled + "%";
         };
 
-        // Mobile Nav Toggle
         function toggleMobileMenu() {
             const menu = document.getElementById('mobile-menu');
             menu.classList.toggle('hidden');
         }
 
-        // --- 6-STEP PROCESS DATA & LOGIC ---
         const processStepsData = {
             1: {
                 title: "Bước 1: Tách Chiết & Phân Lập Gen Đích (Gene Isolation)",
@@ -915,10 +948,312 @@
             `;
         }
 
-        // Initial setup for step 1
         selectProcessStep(1);
 
-        // --- 15-QUESTION QUIZ DATA (7 EASY/MEDIUM, 8 HARD - ALL EQUAL LENGTH OPTIONS) ---
+        // =========================================================================
+        // SMART SEARCH ENGINE (Indexing toàn bộ chương mục, bước quy trình & câu hỏi)
+        // =========================================================================
+        let searchIndex = [];
+        let activeSearchIndex = 0;
+        let currentFilteredResults = [];
+
+        function normalizeVietnamese(str) {
+            return str
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/đ/g, "d")
+                .trim();
+        }
+
+        function buildSmartSearchIndex() {
+            const items = [];
+
+            // 1. Index các Chương (Sections) & các thẻ/mục con bên trong
+            const sections = document.querySelectorAll('section[id]');
+            sections.forEach(sec => {
+                const secId = sec.id;
+                if (secId === 'trac-nghiem') return; // Quiz sẽ được index riêng từng câu
+
+                const chapterTag = sec.querySelector('span.uppercase')?.innerText?.trim() || 'Chuyên mục';
+                const heading = sec.querySelector('h2')?.innerText?.trim() || '';
+                const paragraphs = Array.from(sec.querySelectorAll('p, li, td')).map(el => el.innerText.trim()).join(' ');
+
+                items.push({
+                    type: 'chapter',
+                    badge: chapterTag,
+                    icon: 'fa-book-medical',
+                    title: heading,
+                    snippet: paragraphs.slice(0, 165) + '...',
+                    fullText: heading + ' ' + paragraphs,
+                    targetId: secId,
+                    actionType: 'scroll'
+                });
+
+                // Index chi tiết từng thẻ con (h3 + mô tả)
+                sec.querySelectorAll('h3').forEach((h3, idx) => {
+                    const cardTitle = h3.innerText.trim();
+                    const parentCard = h3.closest('div');
+                    const cardBody = parentCard ? parentCard.innerText.replace(cardTitle, '').trim() : '';
+                    if (cardTitle && cardBody.length > 20) {
+                        const subId = `${secId}-sub-${idx}`;
+                        if (parentCard && !parentCard.id) parentCard.id = subId;
+                        items.push({
+                            type: 'topic',
+                            badge: heading,
+                            icon: 'fa-microscope',
+                            title: cardTitle,
+                            snippet: cardBody.slice(0, 150) + '...',
+                            fullText: cardTitle + ' ' + cardBody,
+                            targetId: parentCard?.id || secId,
+                            actionType: 'scroll'
+                        });
+                    }
+                });
+            });
+
+            // 2. Index dữ liệu động 6 bước quy trình
+            Object.keys(processStepsData).forEach(stepKey => {
+                const step = processStepsData[stepKey];
+                items.push({
+                    type: 'process',
+                    badge: 'Chương V • Quy trình sản xuất',
+                    icon: step.icon,
+                    title: step.title,
+                    snippet: step.desc + ' ' + step.detail,
+                    fullText: step.title + ' ' + step.desc + ' ' + step.detail + ' ' + step.system,
+                    targetId: 'quy-trinh',
+                    stepNumber: parseInt(stepKey),
+                    actionType: 'process'
+                });
+            });
+
+            // 3. Index 15 câu hỏi trắc nghiệm
+            quizData.forEach((q, qIdx) => {
+                items.push({
+                    type: 'quiz',
+                    badge: 'Trắc nghiệm kiến thức',
+                    icon: 'fa-circle-question',
+                    title: q.question,
+                    snippet: q.explanation,
+                    fullText: q.question + ' ' + q.options.join(' ') + ' ' + q.explanation,
+                    targetId: 'trac-nghiem',
+                    quizIndex: qIdx,
+                    actionType: 'quiz'
+                });
+            });
+
+            searchIndex = items;
+        }
+
+        function highlightMatchText(text, rawQuery) {
+            if (!rawQuery.trim()) return text;
+            const escaped = rawQuery.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`(${escaped})`, 'gi');
+            return text.replace(regex, '<mark class="bg-tealmed-200/80 text-medical-950 font-bold px-0.5 rounded">$1</mark>');
+        }
+
+        function openSmartSearch() {
+            const modal = document.getElementById('smart-search-modal');
+            const input = document.getElementById('smart-search-input');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => {
+                input.focus();
+                input.select();
+            }, 30);
+            handleSmartSearch(input.value);
+        }
+
+        function closeSmartSearch() {
+            const modal = document.getElementById('smart-search-modal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function clearSmartSearch() {
+            const input = document.getElementById('smart-search-input');
+            input.value = '';
+            input.focus();
+            handleSmartSearch('');
+        }
+
+        function setSearchKeyword(kw) {
+            const input = document.getElementById('smart-search-input');
+            input.value = kw;
+            input.focus();
+            handleSmartSearch(kw);
+        }
+
+        function handleSmartSearch(query) {
+            const clearBtn = document.getElementById('clear-search-btn');
+            const statsEl = document.getElementById('search-stats');
+            clearBtn.classList.toggle('hidden', !query.trim());
+
+            const normQuery = normalizeVietnamese(query);
+
+            if (!normQuery) {
+                // Mặc định hiển thị mục lục tổng quan các chương
+                currentFilteredResults = searchIndex.filter(item => item.type === 'chapter');
+                statsEl.innerText = `Mục lục nhanh (${currentFilteredResults.length} chương)`;
+            } else {
+                const tokens = normQuery.split(/\s+/).filter(Boolean);
+                const scored = [];
+
+                searchIndex.forEach(item => {
+                    const normTitle = normalizeVietnamese(item.title);
+                    const normFull = normalizeVietnamese(item.fullText);
+
+                    // Kiểm tra mọi từ khóa đều xuất hiện
+                    const matchesAll = tokens.every(t => normFull.includes(t));
+                    if (!matchesAll) return;
+
+                    let score = 0;
+                    if (normTitle.includes(normQuery)) score += 50;
+                    tokens.forEach(t => {
+                        if (normTitle.includes(t)) score += 20;
+                        if (normFull.includes(t)) score += 5;
+                    });
+                    if (item.type === 'chapter') score += 8;
+                    if (item.type === 'process') score += 6;
+
+                    scored.push({ ...item, score });
+                });
+
+                scored.sort((a, b) => b.score - a.score);
+                currentFilteredResults = scored;
+                statsEl.innerText = `Tìm thấy ${currentFilteredResults.length} kết quả phù hợp`;
+            }
+
+            activeSearchIndex = 0;
+            renderSmartSearchResults(query);
+        }
+
+        function renderSmartSearchResults(rawQuery) {
+            const listEl = document.getElementById('smart-search-results');
+
+            if (currentFilteredResults.length === 0) {
+                listEl.innerHTML = `
+                    <div class="py-12 px-4 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">
+                            <i class="fa-solid fa-file-circle-question"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-700">Không tìm thấy nội dung khớp với "${rawQuery}"</p>
+                        <p class="text-xs text-slate-500">Thử tìm với từ khóa ngắn hơn như: <span class="font-semibold text-tealmed-600">VLP, Novavax, Matrix-M, E. coli, MHC</span></p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = currentFilteredResults.slice(0, 15).map((item, idx) => {
+                const isSelected = idx === activeSearchIndex;
+                return `
+                    <button 
+                        onclick="executeSearchResult(${idx})"
+                        onmouseenter="activeSearchIndex = ${idx}; updateActiveResultStyle()"
+                        id="search-res-item-${idx}"
+                        class="w-full text-left p-3.5 rounded-xl transition flex items-start gap-3.5 group ${isSelected ? 'bg-teal-50/90 border border-tealmed-300' : 'hover:bg-slate-50 border border-transparent'}"
+                    >
+                        <div class="w-9 h-9 rounded-lg ${isSelected ? 'bg-tealmed-600 text-white' : 'bg-slate-100 text-medical-700'} flex items-center justify-center shrink-0 mt-0.5 transition">
+                            <i class="fa-solid ${item.icon} text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2 mb-0.5">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-tealmed-700 truncate">${item.badge}</span>
+                                <span class="text-[10px] font-semibold text-slate-400 shrink-0 flex items-center gap-1">
+                                    Đi tới <i class="fa-solid fa-arrow-turn-down fa-rotate-90 text-[9px]"></i>
+                                </span>
+                            </div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${highlightMatchText(item.title, rawQuery)}</div>
+                            <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5 leading-relaxed">${highlightMatchText(item.snippet, rawQuery)}</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function updateActiveResultStyle() {
+            const maxVisible = Math.min(currentFilteredResults.length, 15);
+            for (let i = 0; i < maxVisible; i++) {
+                const el = document.getElementById(`search-res-item-${i}`);
+                if (!el) continue;
+                if (i === activeSearchIndex) {
+                    el.classList.add('bg-teal-50/90', 'border-tealmed-300');
+                    el.classList.remove('border-transparent');
+                } else {
+                    el.classList.remove('bg-teal-50/90', 'border-tealmed-300');
+                    el.classList.add('border-transparent');
+                }
+            }
+        }
+
+        function executeSearchResult(idx) {
+            const item = currentFilteredResults[idx];
+            if (!item) return;
+
+            closeSmartSearch();
+
+            if (item.actionType === 'process' && item.stepNumber) {
+                selectProcessStep(item.stepNumber);
+            } else if (item.actionType === 'quiz' && typeof item.quizIndex === 'number') {
+                currentQuizIdx = item.quizIndex;
+                renderQuizCard();
+            }
+
+            const targetEl = document.getElementById(item.targetId);
+            if (targetEl) {
+                const headerOffset = 92;
+                const elementPosition = targetEl.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: "smooth"
+                });
+
+                targetEl.classList.remove('search-target-highlight');
+                void targetEl.offsetWidth;
+                targetEl.classList.add('search-target-highlight');
+                setTimeout(() => {
+                    targetEl.classList.remove('search-target-highlight');
+                }, 2200);
+            }
+        }
+
+        // Phím tắt toàn cục: Ctrl+K / Cmd+K mở tìm kiếm, ESC đóng, mũi tên điều hướng
+        document.addEventListener('keydown', function(e) {
+            const modal = document.getElementById('smart-search-modal');
+            const isOpen = !modal.classList.contains('hidden');
+
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                if (isOpen) closeSmartSearch();
+                else openSmartSearch();
+                return;
+            }
+
+            if (!isOpen) return;
+
+            const maxVisible = Math.min(currentFilteredResults.length, 15);
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeSmartSearch();
+            } else if (e.key === 'ArrowDown' && maxVisible > 0) {
+                e.preventDefault();
+                activeSearchIndex = (activeSearchIndex + 1) % maxVisible;
+                updateActiveResultStyle();
+                document.getElementById(`search-res-item-${activeSearchIndex}`)?.scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'ArrowUp' && maxVisible > 0) {
+                e.preventDefault();
+                activeSearchIndex = (activeSearchIndex - 1 + maxVisible) % maxVisible;
+                updateActiveResultStyle();
+                document.getElementById(`search-res-item-${activeSearchIndex}`)?.scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'Enter' && maxVisible > 0) {
+                e.preventDefault();
+                executeSearchResult(activeSearchIndex);
+            }
+        });
+
         const quizData = [
             {
                 question: "1. [Mức Dễ] Định nghĩa nào mô tả chính xác bản chất của công nghệ vaccine tái tổ hợp?",
@@ -940,7 +1275,7 @@
                     "D. Có khả năng chữa khỏi lập tức các bệnh mạn tính di truyền."
                 ],
                 correct: 0,
-                explanation: "Ưu điểm cốt lõi của công nghệ này là hoàn toàn không cần nuôi cấy toàn bộ mầm bệnh, do đó loại bỏ hoàn toàn nguy cơ nhiễm bệnh do vaccine và nhanh chóng sản xuất kháng nguyên tinh khiết quy mô lớn."
+                explanation: "Ưu điểm cốt lõi của công nghệ này là hoàn toàn không cần nuôi cấy toàn bộ mầm bệnh, do đó loại bỏ nguy cơ nhiễm bệnh do vaccine và nhanh chóng sản xuất kháng nguyên tinh khiết."
             },
             {
                 question: "3. [Mức Dễ] Vaccine tái tổ hợp đầu tiên được sử dụng quy mô lớn trên toàn cầu là vắc-xin nào?",
@@ -995,7 +1330,7 @@
                     "D. Do E. coli không thể sống trong bình lên men."
                 ],
                 correct: 0,
-                explanation: "Vi khuẩn E. coli ít được dùng trực tiếp sản xuất vaccine thành phẩm phức tạp vì thiếu quá trình biến đổi sau dịch mã (glycosyl hóa), dù nó rất mạnh trong sản xuất protein đơn giản hoặc làm vector."
+                explanation: "Vi khuẩn E. coli ít được dùng trực tiếp sản xuất vaccine thành phẩm vì thiếu quá trình biến đổi glycosyl hóa, dù nó rất mạnh trong sản xuất protein đơn giản hoặc làm vector."
             },
             {
                 question: "8. [Mức Khó] Tại sao vaccine tái tổ hợp thường phải kết hợp với các tá dược mạnh như Matrix-M?",
@@ -1006,7 +1341,7 @@
                     "D. Do tá dược giúp vắc-xin tăng dung tích trong lọ."
                 ],
                 correct: 0,
-                explanation: "Do protein tái tổ hợp có độ tinh khiết rất cao và không chứa thành phần mầm bệnh nên tính sinh miễn dịch tự nhiên tương đối yếu, bắt buộc phải dùng tá dược mạnh (như Matrix-M) để kích hoạt đáp ứng miễn dịch mạnh mẽ."
+                explanation: "Do protein tái tổ hợp có độ tinh khiết rất cao nên tính sinh miễn dịch tương đối yếu, bắt buộc phải dùng tá dược mạnh (như Matrix-M) để tăng cường phản ứng miễn dịch."
             },
             {
                 question: "9. [Mức Khó] Trong thử nghiệm lâm sàng giai đoạn III đối với chủng virus ban đầu, vaccine Novavax đạt hiệu quả bao nhiêu?",
@@ -1017,7 +1352,7 @@
                     "D. Đạt hiệu quả tuyệt đối 100%."
                 ],
                 correct: 2,
-                explanation: "Vaccine tái tổ hợp Novavax (NVX-CoV2373) đạt hiệu quả khoảng 90% trong thử nghiệm lâm sàng giai đoạn III đối với chủng virus ban đầu và có hiệu quả bảo vệ tốt trước các biến thể."
+                explanation: "Vaccine tái tổ hợp Novavax (NVX-CoV2373) đạt hiệu quả trong thử nghiệm lâm sàng giai đoạn III đối với chủng virus ban đầu đạt khoảng 90%."
             },
             {
                 question: "10. [Mức Khó] Công nghệ Hạt virus giả (Virus-Like Particles - VLP) trong vaccine HPV có đặc tính sinh học gì?",
@@ -1028,7 +1363,7 @@
                     "D. Chứa mảnh ADN tái tổ hợp của virus cúm mùa."
                 ],
                 correct: 1,
-                explanation: "Công nghệ VLP tạo ra các vỏ protein tự ngưng kết mô phỏng chính xác hình thái 3D của virus thật nhưng hoàn toàn 'rỗng ruột' (không chứa vật liệu di truyền ADN/RNA), giúp kích thích miễn dịch mạnh mà tuyệt đối an toàn."
+                explanation: "Công nghệ VLP tạo ra các vỏ protein tự ngưng kết mô phỏng chính xác hình thái 3D của virus thật nhưng hoàn toàn 'rỗng ruột' (không chứa vật liệu di truyền ADN/RNA)."
             },
             {
                 question: "11. [Mức Khó] Việc chuyển từ vắc-xin huyết tương sang vắc-xin Viêm gan B tái tổ hợp đã giải quyết triệt để vấn đề gì?",
@@ -1039,7 +1374,7 @@
                     "D. Loại bỏ hoàn toàn yêu cầu bảo quản lạnh."
                 ],
                 correct: 0,
-                explanation: "Vaccine Viêm gan B tái tổ hợp thay thế vắc-xin tách chiết từ huyết thanh người bệnh trước đây, giải quyết triệt để vấn đề an toàn nguồn nguyên liệu và nguy cơ lây nhiễm các bệnh truyền qua đường máu."
+                explanation: "Vaccine Viêm gan B tái tổ hợp thay thế vắc-xin huyết tương trước đây, giải quyết triệt để vấn đề an toàn nguồn nguyên liệu."
             },
             {
                 question: "12. [Mức Khó] Ngoài COVID-19 và HPV, công nghệ tái tổ hợp đang được ứng dụng phát triển vaccine sốt rét nào?",
@@ -1050,18 +1385,18 @@
                     "D. BCG và vaccine Chân tay miệng."
                 ],
                 correct: 0,
-                explanation: "Các vắc-xin sốt rét tái tổ hợp thế hệ mới nổi tiếng nhất hiện nay là RTS,S/AS01 và R21/Matrix-M, giúp mở ra bước ngoặt trong phòng chống bệnh sốt rét toàn cầu."
+                explanation: "Công nghệ tái tổ hợp đang được sử dụng để phát triển vaccine sốt rét như RTS,S/AS01 và R21/Matrix-M."
             },
             {
                 question: "13. [Mức Khó] Thách thức nào về chi phí và chu kỳ phát triển thường gặp ở vaccine protein tái tổ hợp?",
                 options: [
-                    "A. Quy trình tinh chế phức tạp làm chi phí cao hơn.",
+                    "A. Quy trình biểu hiện và tinh chế protein phức tạp.",
                     "B. Phải mua mầm bệnh sống với giá rất đắt đỏ.",
                     "C. Tốn chi phí hủy bỏ vắc-xin do rò rỉ độc lực.",
                     "D. Chi phí vận chuyển đông sâu -80°C quá lớn."
                 ],
                 correct: 0,
-                explanation: "Do quá trình biểu hiện và tinh chế protein phức tạp (đòi hỏi hệ thống sắc ký và kiểm soát cuộn gập cấu trúc khắt khe), chi phí sản xuất và chu kỳ phát triển có thể cao hơn một số nền tảng mới như mRNA."
+                explanation: "Quá trình biểu hiện và tinh chế protein phức tạp, chi phí sản xuất và chu kỳ phát triển có thể cao hơn trong một số trường hợp nhất định."
             },
             {
                 question: "14. [Mức Khó] Hệ thống biểu hiện Nấm men (Saccharomyces cerevisiae) có ưu điểm nổi bật nào trong sản xuất?",
@@ -1072,18 +1407,18 @@
                     "D. Tự động tiêu diệt mọi loại vi khuẩn xâm nhập."
                 ],
                 correct: 0,
-                explanation: "Nấm men là hệ thống sinh vật nhân thực đơn bào, dễ nuôi cấy lên men quy mô lớn và có khả năng thực hiện các biến đổi sau dịch mã (PTM) cơ bản cho protein."
+                explanation: "Nấm men S. cerevisiae là hệ thống biểu hiện sinh học phổ biến, là nền tảng cho vaccine viêm gan B đầu tiên trên toàn cầu."
             },
             {
-                question: "15. [Mức Khó] Tại sao vaccine tái tổ hợp lại được đánh giá là con đường duy nhất cho các mầm bệnh khó nuôi cấy?",
+                question: "15. [Mức Khó] Tại sao vaccine tái tổ hợp lại được đánh giá là con đường khả thi cho các mầm bệnh khó nuôi cấy?",
                 options: [
-                    "A. Vì chỉ cần gen mã hóa, không cần nhân mầm bệnh.",
+                    "A. Vì chỉ cần gen mã hóa, không cần nhân toàn bộ mầm bệnh.",
                     "B. Vì nó cho phép tiêm trực tiếp gen vào cơ thể.",
                     "C. Vì vắc-xin có thể tự tổng hợp trong môi trường khan.",
                     "D. Vì mầm bệnh tự tiêu biến khi gặp tế bào chủ."
                 ],
                 correct: 0,
-                explanation: "Đối với các mầm bệnh khó hoặc không thể nuôi cấy số lượng lớn trong phòng thí nghiệm (HBV, HPV), công nghệ tái tổ hợp chỉ cần giải mã chuỗi gen để đưa vào tế bào chủ tổng hợp kháng nguyên, tạo ra con đường sản xuất khả thi duy nhất."
+                explanation: "Công nghệ tái tổ hợp không yêu cầu nuôi cấy toàn bộ mầm bệnh nguy hiểm mà chỉ cần tách gen mã hóa kháng nguyên để tổng hợp trong tế bào chủ an toàn."
             }
         ];
 
@@ -1212,8 +1547,8 @@
             renderQuizCard();
         }
 
-        // Initialize Quiz
         renderQuizCard();
+        buildSmartSearchIndex();
     </script>
 </body>
 </html>
