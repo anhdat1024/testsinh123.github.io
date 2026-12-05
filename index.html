@@ -951,7 +951,7 @@
         selectProcessStep(1);
 
         // =========================================================================
-        // SMART SEARCH ENGINE (Indexing toàn bộ chương mục, bước quy trình & câu hỏi)
+        // SMART SEARCH ENGINE (Indexing lần lượt từ trên xuống dưới của trang web)
         // =========================================================================
         let searchIndex = [];
         let activeSearchIndex = 0;
@@ -961,25 +961,45 @@
             return str
                 .toLowerCase()
                 .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[̀-ͯ]/g, "")
                 .replace(/đ/g, "d")
                 .trim();
         }
 
         function buildSmartSearchIndex() {
             const items = [];
+            let docOrder = 0; // Đánh số thứ tự tuần tự từ trên xuống dưới của trang
 
-            // 1. Index các Chương (Sections) & các thẻ/mục con bên trong
             const sections = document.querySelectorAll('section[id]');
             sections.forEach(sec => {
                 const secId = sec.id;
-                if (secId === 'trac-nghiem') return; // Quiz sẽ được index riêng từng câu
+
+                // Xử lý riêng Chương XI (Trắc nghiệm) theo đúng vị trí cuối trang
+                if (secId === 'trac-nghiem') {
+                    quizData.forEach((q, qIdx) => {
+                        items.push({
+                            order: docOrder++,
+                            type: 'quiz',
+                            badge: 'Chương XI • Trắc nghiệm kiến thức',
+                            icon: 'fa-circle-question',
+                            title: q.question,
+                            snippet: q.explanation,
+                            fullText: q.question + ' ' + q.options.join(' ') + ' ' + q.explanation,
+                            targetId: 'trac-nghiem',
+                            quizIndex: qIdx,
+                            actionType: 'quiz'
+                        });
+                    });
+                    return;
+                }
 
                 const chapterTag = sec.querySelector('span.uppercase')?.innerText?.trim() || 'Chuyên mục';
                 const heading = sec.querySelector('h2')?.innerText?.trim() || '';
                 const paragraphs = Array.from(sec.querySelectorAll('p, li, td')).map(el => el.innerText.trim()).join(' ');
 
+                // 1. Tiêu đề Chương xuất hiện đầu tiên trong section
                 items.push({
+                    order: docOrder++,
                     type: 'chapter',
                     badge: chapterTag,
                     icon: 'fa-book-medical',
@@ -990,7 +1010,26 @@
                     actionType: 'scroll'
                 });
 
-                // Index chi tiết từng thẻ con (h3 + mô tả)
+                // 2. Nếu là Chương V (Quy trình), chèn 6 bước ngay đúng vị trí Chương V
+                if (secId === 'quy-trinh') {
+                    Object.keys(processStepsData).forEach(stepKey => {
+                        const step = processStepsData[stepKey];
+                        items.push({
+                            order: docOrder++,
+                            type: 'process',
+                            badge: 'Chương V • Quy trình sản xuất',
+                            icon: step.icon,
+                            title: step.title,
+                            snippet: step.desc + ' ' + step.detail,
+                            fullText: step.title + ' ' + step.desc + ' ' + step.detail + ' ' + step.system,
+                            targetId: 'quy-trinh',
+                            stepNumber: parseInt(stepKey),
+                            actionType: 'process'
+                        });
+                    });
+                }
+
+                // 3. Các mục con (h3) bên trong từng Chương theo đúng thứ tự trên trang
                 sec.querySelectorAll('h3').forEach((h3, idx) => {
                     const cardTitle = h3.innerText.trim();
                     const parentCard = h3.closest('div');
@@ -999,6 +1038,7 @@
                         const subId = `${secId}-sub-${idx}`;
                         if (parentCard && !parentCard.id) parentCard.id = subId;
                         items.push({
+                            order: docOrder++,
                             type: 'topic',
                             badge: heading,
                             icon: 'fa-microscope',
@@ -1012,43 +1052,12 @@
                 });
             });
 
-            // 2. Index dữ liệu động 6 bước quy trình
-            Object.keys(processStepsData).forEach(stepKey => {
-                const step = processStepsData[stepKey];
-                items.push({
-                    type: 'process',
-                    badge: 'Chương V • Quy trình sản xuất',
-                    icon: step.icon,
-                    title: step.title,
-                    snippet: step.desc + ' ' + step.detail,
-                    fullText: step.title + ' ' + step.desc + ' ' + step.detail + ' ' + step.system,
-                    targetId: 'quy-trinh',
-                    stepNumber: parseInt(stepKey),
-                    actionType: 'process'
-                });
-            });
-
-            // 3. Index 15 câu hỏi trắc nghiệm
-            quizData.forEach((q, qIdx) => {
-                items.push({
-                    type: 'quiz',
-                    badge: 'Trắc nghiệm kiến thức',
-                    icon: 'fa-circle-question',
-                    title: q.question,
-                    snippet: q.explanation,
-                    fullText: q.question + ' ' + q.options.join(' ') + ' ' + q.explanation,
-                    targetId: 'trac-nghiem',
-                    quizIndex: qIdx,
-                    actionType: 'quiz'
-                });
-            });
-
             searchIndex = items;
         }
 
         function highlightMatchText(text, rawQuery) {
             if (!rawQuery.trim()) return text;
-            const escaped = rawQuery.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const escaped = rawQuery.trim().replace(/[.*+?^${}()|[\]\]/g, '\$&');
             const regex = new RegExp(`(${escaped})`, 'gi');
             return text.replace(regex, '<mark class="bg-tealmed-200/80 text-medical-950 font-bold px-0.5 rounded">$1</mark>');
         }
@@ -1093,36 +1102,20 @@
             const normQuery = normalizeVietnamese(query);
 
             if (!normQuery) {
-                // Mặc định hiển thị mục lục tổng quan các chương
+                // Mặc định hiển thị mục lục tổng quan các chương từ trên xuống
                 currentFilteredResults = searchIndex.filter(item => item.type === 'chapter');
                 statsEl.innerText = `Mục lục nhanh (${currentFilteredResults.length} chương)`;
             } else {
                 const tokens = normQuery.split(/\s+/).filter(Boolean);
-                const scored = [];
-
-                searchIndex.forEach(item => {
-                    const normTitle = normalizeVietnamese(item.title);
+                const matched = searchIndex.filter(item => {
                     const normFull = normalizeVietnamese(item.fullText);
-
-                    // Kiểm tra mọi từ khóa đều xuất hiện
-                    const matchesAll = tokens.every(t => normFull.includes(t));
-                    if (!matchesAll) return;
-
-                    let score = 0;
-                    if (normTitle.includes(normQuery)) score += 50;
-                    tokens.forEach(t => {
-                        if (normTitle.includes(t)) score += 20;
-                        if (normFull.includes(t)) score += 5;
-                    });
-                    if (item.type === 'chapter') score += 8;
-                    if (item.type === 'process') score += 6;
-
-                    scored.push({ ...item, score });
+                    return tokens.every(t => normFull.includes(t));
                 });
 
-                scored.sort((a, b) => b.score - a.score);
-                currentFilteredResults = scored;
-                statsEl.innerText = `Tìm thấy ${currentFilteredResults.length} kết quả phù hợp`;
+                // Sắp xếp lần lượt đúng theo thứ tự từ trên xuống dưới của trang
+                matched.sort((a, b) => a.order - b.order);
+                currentFilteredResults = matched;
+                statsEl.innerText = `Tìm thấy ${currentFilteredResults.length} kết quả (xếp từ trên xuống)`;
             }
 
             activeSearchIndex = 0;
